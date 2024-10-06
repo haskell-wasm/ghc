@@ -1,5 +1,5 @@
 {-# LANGUAGE NondecreasingIndentation #-}
-
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE GADTs #-}
 {-# LANGUAGE DerivingStrategies #-}
 {-# LANGUAGE ApplicativeDo #-}
@@ -66,8 +66,13 @@ import GHC.Driver.Errors.Types
 import GHC.Driver.Main
 import GHC.Driver.MakeSem
 
+#if defined(wasm32_HOST_ARCH)
+import System.Semaphore
+  ( SemaphoreIdentifier )
+#else
 import System.Semaphore
   ( SemaphoreError, SemaphoreIdentifier )
+#endif
 
 import GHC.Parser.Header
 
@@ -2904,6 +2909,11 @@ runNjobsAbstractSem n_jobs action = do
   MC.bracket_ updNumCapabilities resetNumCapabilities $ action asem
 
 runWorkerLimit :: Logger -> DynFlags -> WorkerLimit -> (AbstractSem -> IO a) -> IO a
+#if defined(wasm32_HOST_ARCH)
+runWorkerLimit _logger _dflags _ action = do
+  lock <- newMVar ()
+  action $ AbstractSem (takeMVar lock) (putMVar lock ())
+#else
 runWorkerLimit logger dflags worker_limit action = case worker_limit of
     NumProcessorsLimit n_jobs ->
       runNjobsAbstractSem n_jobs action
@@ -2916,6 +2926,7 @@ runWorkerLimit logger dflags worker_limit action = case worker_limit of
               msg  = singleMessage $ mkPlainMsgEnvelope (initDiagOpts dflags) noSrcSpan diag
           printOrThrowDiagnostics logger (initPrintConfig dflags) (initDiagOpts dflags) (GhcDriverMessage <$> msg)
           runNjobsAbstractSem 1 action
+#endif
 
 -- | Build and run a pipeline
 runParPipelines :: WorkerLimit -- ^ How to limit work parallelism
