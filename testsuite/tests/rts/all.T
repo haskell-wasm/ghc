@@ -677,7 +677,11 @@ test('T25280', [unless(opsys('linux'),skip),req_process,js_skip], compile_and_ru
 # program doesn't crash.
 test('T25560', [req_c_rts, ignore_stderr], compile_and_run, [''])
 
-test('TestProddableBlockSet', [req_c_rts], multimod_compile_and_run, ['TestProddableBlockSet.c', '-no-hs-main'])
+test('TestProddableBlockSet',
+     [ req_c_rts
+     , when(arch('wasm32'), skip) # the wasm RTS has no linker/ProddableBlocks.c
+     ],
+     multimod_compile_and_run, ['TestProddableBlockSet.c', '-no-hs-main'])
 test('T22859',
      [js_skip,
       # This test is vulnerable to changes in allocation behaviour, so we disable it in some ways
