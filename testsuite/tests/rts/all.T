@@ -656,3 +656,5 @@ test('T27272',
      , extra_run_opts('+RTS -N3 -ki512 -kc1k -kb128 -RTS')
      ],
      multimod_compile_and_run, ['T27272', '-O -threaded -fno-prof-auto'])
+
+test('resizeMutableByteArrayInPlace', [req_cmm, extra_ways(['optasm', 'sanity']), only_ways(['optasm', 'sanity'])], compile_and_run, [''])
