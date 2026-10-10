@@ -1,0 +1,4 @@
+section: compiler
+synopsis: Cross GHC's `--info` reports the target ghc library's `Project Unit Id`, fixing builds with hashed unit IDs and Cabal 3.18.
+mrs: !16790
+issues: #27919

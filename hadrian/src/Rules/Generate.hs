@@ -465,13 +465,9 @@ generateSettings settingsFile = do
     ctx <- getContext
     stage <- getStage
 
-    package_db_path <- expr $ do
-      let get_pkg_db stg = packageDbPath (PackageDbLoc stg Final)
-      case stage of
-        Stage0 {} -> error "Unable to generate settings for stage0"
-        Stage1 -> get_pkg_db Stage1
-        Stage2 -> get_pkg_db Stage1
-        Stage3 -> get_pkg_db Stage2
+    -- The stage 1 compiler uses the target libraries it builds itself.
+    let libraryStage = max Stage1 (predStage stage)
+    package_db_path <- expr $ packageDbPath (PackageDbLoc libraryStage Final)
 
     let rel_pkg_db = makeRelativeNoSysLink (dropFileName settingsFile) package_db_path
 
@@ -533,6 +529,7 @@ generateSettings settingsFile = do
         , ("Use LibFFI", expr $ yesNo <$> useLibffiForAdjustors)
         , ("RTS expects libdw", yesNo <$> getFlag UseLibdw)
         , ("Relative Global Package DB", pure rel_pkg_db)
+        , ("Project Unit Id", expr $ pkgUnitId libraryStage compiler)
         ]
     let showTuple (k, v) = "(" ++ show k ++ ", " ++ show v ++ ")"
     pure $ case settings of
