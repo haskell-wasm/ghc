@@ -4,6 +4,7 @@ module Rules.BinaryDist where
 import CommandLine
 import Context
 import Expression
+import Hadrian.Haskell.Cabal (pkgUnitId)
 import Oracles.Setting
 import Oracles.Flag
 import Packages
@@ -368,8 +369,10 @@ data Compressor = Gzip | Bzip2 | Xz
 generateBuildMk :: Action String
 generateBuildMk = do
   dynamicGhc <- askDynGhcPrograms
+  ghcUnitId <- pkgUnitId Stage1 compiler
   rtsWays <- unwords . map show . Set.toList <$> interpretInContext (vanillaContext Stage1 rts) getRtsWays
   return $ unlines [ "GhcRTSWays" =. rtsWays
+                   , "GhcUnitId" =. ghcUnitId
                    , "DYNAMIC_GHC_PROGRAMS" =. yesNo dynamicGhc ]
 
 

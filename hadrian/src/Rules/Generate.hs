@@ -403,6 +403,9 @@ ghcWrapper stage  = do
 generateSettings :: Expr String
 generateSettings = do
     ctx <- getContext
+    -- The compiler built in Stage0 uses the target libraries it builds in Stage1.
+    let libraryStage = max Stage1 (Context.stage ctx)
+
     settings <- traverse sequence $
         [ ("C compiler command",   queryTarget ccPath)
         , ("C compiler flags",     queryTarget ccFlags)
@@ -460,6 +463,7 @@ generateSettings = do
         , ("Leading underscore",  queryTarget (yesNo . tgtSymbolsHaveLeadingUnderscore))
         , ("Use LibFFI", expr $ yesNo <$> useLibffiForAdjustors)
         , ("RTS expects libdw", yesNo <$> getFlag UseLibdw)
+        , ("Project Unit Id", expr $ pkgUnitId libraryStage compiler)
         ]
     let showTuple (k, v) = "(" ++ show k ++ ", " ++ show v ++ ")"
     pure $ case settings of
