@@ -144,6 +144,8 @@ lib/settings : config.mk
 	@echo ',("RTS expects libdw", "$(GhcRtsWithLibdw)")' >> $@
 	@echo ',("Relative Global Package DB", "package.conf.d")' >> $@
 	@echo ',("base unit-id", "$(BaseUnitId)")' >> $@
+	@echo ',("Project Unit Id", "$(GhcUnitId)")' >> $@
+	@echo ',("ghc-internal Unit Id", "$(GhcInternalUnitId)")' >> $@
 	@echo "]" >> $@
 
 # We need to install binaries relative to libraries.
