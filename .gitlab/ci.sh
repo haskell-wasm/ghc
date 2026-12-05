@@ -608,7 +608,9 @@ function build_hadrian() {
     export XZ_OPT="${XZ_OPT:-} -T$cores"
   fi
 
-  export WASM_SO_OPT="--debuginfo --low-memory-unused --strip-dwarf -O2"
+  if [[ "$(uname)" == "Linux" ]]; then
+    export WASM_SO_OPT="--debuginfo --low-memory-unused --strip-dwarf -O2"
+  fi
 
   if [[ -n "${REINSTALL_GHC:-}" ]]; then
     run_hadrian build-cabal -V
@@ -980,6 +982,8 @@ function clean() {
       --exclude=junit.xml \
       --exclude=unexpected-test-output.tar.gz
   fi
+
+  rm -rf "/tmp/ghc-wasm-ci-$CI_JOB_ID"
 }
 
 function run_hadrian() {

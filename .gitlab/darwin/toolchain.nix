@@ -16,16 +16,16 @@ let
   ghcBindists = let version = ghc.version; in {
     aarch64-darwin = hostPkgs.fetchzip {
       url = "https://downloads.haskell.org/ghc/${version}/ghc-${version}-aarch64-apple-darwin.tar.xz";
-      hash = "sha512-xUlt7zc/OT3a1SR0BxmFFgrabPkWUENATdw4NbQwEi5+nH5yPau+HSrGI5UUoKdO4gdpgZlPaxtI7eSk0fx1+g==";
+      hash = "sha512-zrrfhSQitgWw9K0bgDKJKyd87b2YtDSgki/tD+DxD6jcnkOfgzZ7RLOq0fomnV+xmZiDDsuM0pvhCni1RxBjmA==";
     };
     x86_64-darwin = hostPkgs.fetchzip {
       url = "https://downloads.haskell.org/ghc/${version}/ghc-${version}-x86_64-apple-darwin.tar.xz";
-      hash = "sha512-4/INeJwPPGbOj9MepwnIvIg2lvFkqS8w/3U/I8f6gCsoNlgwPr78iyY9vd6vfMONR1GxNQU3L/lxE07F3P0Qag==";
+      hash = "sha512-VU2m/cXgrr/bzXqPGmCvQNUaWYIFnldSoHxBtPG5//8ssLmXUl36hi5B0W9RekxmsCd9FoprA7eOc/wSyFT8lQ==";
     };
   };
 
   ghc = pkgs.stdenvNoCC.mkDerivation rec {
-    version = "9.10.3";
+    version = "9.12.4.20261118";
     name = "ghc";
     src = ghcBindists.${pkgs.stdenvNoCC.hostPlatform.system};
 
@@ -103,6 +103,10 @@ pkgs.writeTextFile {
     export PATH
     PATH="${pkgs.autoconf}/bin:$PATH"
     PATH="${pkgs.automake}/bin:$PATH"
+    PATH="${pkgs.coreutils}/bin:$PATH"
+    PATH="${pkgs.jq}/bin:$PATH"
+    PATH="${pkgs.unzip}/bin:$PATH"
+    PATH="${pkgs.zstd}/bin:$PATH"
     export FONTCONFIG_FILE=${fonts}
     export XELATEX="${ourtexlive}/bin/xelatex"
     export MAKEINDEX="${ourtexlive}/bin/makeindex"
