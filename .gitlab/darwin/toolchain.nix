@@ -103,6 +103,10 @@ pkgs.writeTextFile {
     export PATH
     PATH="${pkgs.autoconf}/bin:$PATH"
     PATH="${pkgs.automake}/bin:$PATH"
+    PATH="${pkgs.coreutils}/bin:$PATH"
+    PATH="${pkgs.jq}/bin:$PATH"
+    PATH="${pkgs.unzip}/bin:$PATH"
+    PATH="${pkgs.zstd}/bin:$PATH"
     export FONTCONFIG_FILE=${fonts}
     export XELATEX="${ourtexlive}/bin/xelatex"
     export MAKEINDEX="${ourtexlive}/bin/makeindex"
